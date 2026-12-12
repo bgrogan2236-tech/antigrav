@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Design Tokens & Variables - Highland Hound Society
+   Supports Light ("Highland Morning") & Dark ("Fireside") themes
+   ========================================================================== */
+
+:root {
+  /* Brand & Highland Palette */
+  --color-forest: #1b3b2b;
+  --color-forest-dark: #102419;
+  --color-forest-light: #2b5740;
+  --color-amber: #d98a2b;
+  --color-amber-light: #f0ab52;
+  --color-amber-glow: rgba(217, 138, 43, 0.32);
+  --color-crimson: #9e2a2b;
+  --color-crimson-light: #c23b3d;
+
+  /* Light Surface & Text Tokens */
+  --color-cream: #fbf8f3;
+  --color-cream-alt: #f2ebe0;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-charcoal: #1c2420;
+  --color-slate: #46534d;
+  --color-muted: #69756e;
+  --color-heading: #102419;
+  --color-border: rgba(27, 59, 43, 0.12);
+  --color-border-strong: rgba(27, 59, 43, 0.24);
+  --color-header-bg: rgba(251, 248, 243, 0.86);
+  --color-header-scrolled: rgba(251, 248, 243, 0.96);
+  --color-drawer-bg: rgba(251, 248, 243, 0.98);
+  --color-eyebrow-bg: rgba(158, 42, 43, 0.08);
+  --color-eyebrow-border: rgba(158, 42, 43, 0.22);
+  --color-eyebrow-text: #9e2a2b;
+  --color-linen-tint: rgba(27, 59, 43, 0.025);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: clamp(1.5rem, 2.5vw, 2.05rem);
+  --text-3xl: clamp(2rem, 3.6vw, 2.9rem);
+  --text-hero: clamp(2.55rem, 5.2vw, 4.4rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4.5rem;
+  --space-12: 6rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 4px 14px rgba(17, 38, 27, 0.06);
+  --shadow-md: 0 12px 30px rgba(17, 38, 27, 0.1);
+  --shadow-lg: 0 24px 52px rgba(17, 38, 27, 0.16);
+  --shadow-glow: 0 10px 30px rgba(217, 138, 43, 0.28);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 200ms;
+  --duration-base: 360ms;
+  --duration-slow: 700ms;
+
+  /* Layout */
+  --container-max: 1200px;
+  --header-height: 76px;
+}
+
+/* Dark ("Fireside") Theme Overrides */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-cream: #101714;
+  --color-cream-alt: #16201c;
+  --color-surface: #1b2621;
+  --color-surface-elevated: #223029;
+  --color-charcoal: #f3ede2;
+  --color-slate: #c7cfc9;
+  --color-muted: #93a199;
+  --color-heading: #f7f2e8;
+  --color-border: rgba(240, 171, 82, 0.16);
+  --color-border-strong: rgba(240, 171, 82, 0.3);
+  --color-header-bg: rgba(16, 23, 20, 0.84);
+  --color-header-scrolled: rgba(16, 23, 20, 0.96);
+  --color-drawer-bg: rgba(16, 23, 20, 0.98);
+  --color-eyebrow-bg: rgba(217, 138, 43, 0.14);
+  --color-eyebrow-border: rgba(217, 138, 43, 0.34);
+  --color-eyebrow-text: #f0ab52;
+  --color-linen-tint: rgba(240, 171, 82, 0.025);
+
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 26px 60px rgba(0, 0, 0, 0.62);
+  --shadow-glow: 0 12px 34px rgba(217, 138, 43, 0.25);
+}

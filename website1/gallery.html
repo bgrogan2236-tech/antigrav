@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Gallery — Highland Hound Society</title>
+  <meta name="description" content="Interactive 11-photo Highland Hound gallery featuring Scottish Bulldogs, Boxer mixes, and Beagle mixes with masonry layout, favorites, and lightbox." />
+  <script>
+    (function(){try{var t=localStorage.getItem('hhs_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/header.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner">
+      <canvas class="banner-three-canvas" aria-hidden="true"></canvas>
+      <div class="container reveal">
+        <span class="eyebrow">Curated Canine Photography</span>
+        <h1>The Scottish Bulldog &amp; Mixes Gallery</h1>
+        <p>
+          Explore 11 Highland editorial photographs. Save favorites locally, inspect field story notes, and browse in
+          the keyboard- and swipe-friendly lightbox.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="gallery-page">
+      <div class="container">
+        <div class="filter-bar reveal" role="group" aria-label="Filter gallery photos">
+          <button class="filter-pill is-active" type="button" data-filter="all">All Photos (11)</button>
+          <button class="filter-pill" type="button" data-filter="purebred">Scottish Bulldog</button>
+          <button class="filter-pill" type="button" data-filter="boxer">Boxer Mix</button>
+          <button class="filter-pill" type="button" data-filter="beagle">Beagle Mix</button>
+          <button class="filter-pill" type="button" data-filter="pack">Pack</button>
+          <button class="filter-pill" type="button" data-filter="favorites" id="gallery-fav-filter">
+            &hearts; Favorites (<span id="gallery-fav-count">0</span>)
+          </button>
+        </div>
+
+        <div class="gallery-masonry">
+          <article class="card gallery-card tilt-card reveal" tabindex="0"
+            data-photo-id="hero"
+            data-category="purebred"
+            data-title="Highland Meadow Guardian"
+            data-location="Glencoe Ridge, Highlands"
+            data-lens="85mm f/1.8 • Golden Hour"
+            data-caption="A noble fawn-and-white Scottish Bulldog standing in blooming Scottish Highlands heather at golden hour.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-hero.jpg" alt="Scottish Bulldog standing in a lush green Scottish Highlands meadow at golden hour" />
+              <span class="card-badge">Purebred</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Highland Meadow Guardian to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Highland Meadow Guardian</h2>
+              <p class="card-text">Golden hour in the heather—poise, balance, and quiet strength.</p>
+              <div class="gallery-meta-line"><span>Glencoe Ridge</span><span>&bull;</span><span>85mm f/1.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-1" tabindex="0"
+            data-photo-id="puppy"
+            data-category="purebred"
+            data-title="Hearthside Tartan Puppy"
+            data-location="Braemar Stone Cottage"
+            data-lens="50mm f/1.4 • Window Light"
+            data-caption="An expressive brindle-and-white Scottish Bulldog puppy resting on a wool tartan blanket beside warm hearth embers.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-puppy.jpg" alt="Brindle Scottish Bulldog puppy sitting on a tartan blanket by a stone hearth" />
+              <span class="card-badge">Puppy</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Hearthside Tartan Puppy to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Hearthside Tartan Puppy</h2>
+              <p class="card-text">First winter morning beside the stone cottage fireplace.</p>
+              <div class="gallery-meta-line"><span>Braemar Cottage</span><span>&bull;</span><span>50mm f/1.4</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-2" tabindex="0"
+            data-photo-id="scotbox-trail"
+            data-category="boxer"
+            data-title="Moorland Stride (Scotbox)"
+            data-location="Cairngorms Moor Trail"
+            data-lens="70-200mm f/2.8 • 1/1600s"
+            data-caption="An athletic fawn-and-white Scotbox bounding joyfully along a misty heather moorland path at sunrise.">
+            <div class="card-media">
+              <img src="assets/images/scotbox-trail-run.jpg" alt="Athletic fawn and white Scottish Bulldog Boxer mix bounding along a moorland trail" />
+              <span class="card-badge">Boxer Mix</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Moorland Stride to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Moorland Stride (Scotbox)</h2>
+              <p class="card-text">Mid-stride exuberance where Boxer stamina meets Highland grit.</p>
+              <div class="gallery-meta-line"><span>Cairngorms Trail</span><span>&bull;</span><span>70-200mm f/2.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal" tabindex="0"
+            data-photo-id="portrait"
+            data-category="purebred"
+            data-title="Tartan Collar Portrait"
+            data-location="Inverness Estate"
+            data-lens="85mm f/2.0 • Natural Shade"
+            data-caption="Warm natural-light close-up of a brindle-and-white Scottish Bulldog wearing a classic tartan collar.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-portrait.jpg" alt="Brindle and white Scottish Bulldog wearing a red and forest-green tartan collar" />
+              <span class="card-badge">Portrait</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Tartan Collar Portrait to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Tartan Collar Portrait</h2>
+              <p class="card-text">Rich brindle markings paired with expressive amber eyes.</p>
+              <div class="gallery-meta-line"><span>Inverness Estate</span><span>&bull;</span><span>85mm f/2.0</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-1" tabindex="0"
+            data-photo-id="scotbeagle-glen"
+            data-category="beagle"
+            data-title="Heather Glen Explorer"
+            data-location="Glen Etive Wildflowers"
+            data-lens="50mm f/1.8 • Golden Hour"
+            data-caption="A tricolor Scotbeagle pausing among blooming purple heather to track a crisp Highland breeze.">
+            <div class="card-media">
+              <img src="assets/images/scotbeagle-meadow-scent.jpg" alt="Tricolor Scottish Bulldog Beagle mix exploring purple Highland heather" />
+              <span class="card-badge">Beagle Mix</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Heather Glen Explorer to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Heather Glen Explorer</h2>
+              <p class="card-text">Gentle curiosity tuned to every highland wildflower breeze.</p>
+              <div class="gallery-meta-line"><span>Glen Etive</span><span>&bull;</span><span>50mm f/1.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-2" tabindex="0"
+            data-photo-id="fireside"
+            data-category="purebred"
+            data-title="Fireside Evening Watch"
+            data-location="Loch Tay Timber Lodge"
+            data-lens="35mm f/1.8 • Firelight"
+            data-caption="A noble adult Scottish Bulldog resting peacefully beside glowing stone hearth logs after a crisp afternoon walk.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-fireside.jpg" alt="Adult Scottish Bulldog resting peacefully beside a glowing stone fireplace" />
+              <span class="card-badge">Fireside</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Fireside Evening Watch to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Fireside Evening Watch</h2>
+              <p class="card-text">Steady hearthside calm after miles on the hillside.</p>
+              <div class="gallery-meta-line"><span>Loch Tay Lodge</span><span>&bull;</span><span>35mm f/1.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal" tabindex="0"
+            data-photo-id="boxer-park"
+            data-category="boxer"
+            data-title="Scotbox in Full Stride"
+            data-location="Meadowbrook Park"
+            data-lens="135mm f/2.0 • 1/2000s"
+            data-caption="An athletic fawn-and-white Scottish Bulldog and Boxer mix sprinting joyfully across a sunlit park.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-boxer-mix.jpg" alt="Fawn and white Scottish Bulldog and Boxer mix running joyfully across sunlit grass" />
+              <span class="card-badge">Boxer Mix</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Scotbox in Full Stride to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Scotbox in Full Stride</h2>
+              <p class="card-text">Lean Boxer athleticism meets sturdy Scottish Bulldog power.</p>
+              <div class="gallery-meta-line"><span>Meadowbrook</span><span>&bull;</span><span>135mm f/2.0</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-1" tabindex="0"
+            data-photo-id="grooming"
+            data-category="purebred"
+            data-title="Morning Coat Ritual"
+            data-location="Perthshire Country Kitchen"
+            data-lens="50mm f/2.0 • Morning Sun"
+            data-caption="Gentle wooden-bristle brushing session in a sunlit country cottage kitchen keeping coat oils healthy and bright.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-grooming.jpg" alt="Gentle brushing of a calm Scottish Bulldog in a sunlit cottage kitchen" />
+              <span class="card-badge">Care &amp; Coat</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Morning Coat Ritual to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Morning Coat Ritual</h2>
+              <p class="card-text">Calm daily fold checks and weekly brushing build lifelong trust.</p>
+              <div class="gallery-meta-line"><span>Perthshire</span><span>&bull;</span><span>50mm f/2.0</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-2" tabindex="0"
+            data-photo-id="beagle-leaves"
+            data-category="beagle"
+            data-title="Autumn Scent Explorer"
+            data-location="Dunkeld Woodland"
+            data-lens="85mm f/1.8 • Autumn Canopy"
+            data-caption="A tricolor Scottish Bulldog and Beagle mix with soft floppy ears resting among autumn leaves.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-beagle-mix.jpg" alt="Tricolor Scottish Bulldog and Beagle mix sitting among colorful autumn leaves" />
+              <span class="card-badge">Beagle Mix</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Autumn Scent Explorer to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Autumn Scent Explorer</h2>
+              <p class="card-text">Velvet hound ears and a nose always tuned to the trail.</p>
+              <div class="gallery-meta-line"><span>Dunkeld Woods</span><span>&bull;</span><span>85mm f/1.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal" tabindex="0"
+            data-photo-id="pack-wall"
+            data-category="pack purebred boxer beagle"
+            data-title="Lochside Autumn Trio"
+            data-location="Loch Lomond Stone Wall"
+            data-lens="35mm f/2.8 • Autumn Mist"
+            data-caption="A brindle Scottish Bulldog, fawn Scotbox, and tricolor Scotbeagle sitting side by side overlooking a misty Scottish loch.">
+            <div class="card-media">
+              <img src="assets/images/highland-pack-autumn.jpg" alt="Scottish Bulldog, Boxer mix, and Beagle mix sitting beside a mossy dry-stone wall overlooking a loch" />
+              <span class="card-badge">Pack &bull; Loch</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Lochside Autumn Trio to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Lochside Autumn Trio</h2>
+              <p class="card-text">Three lines standing watch beside a centuries-old dry-stone wall.</p>
+              <div class="gallery-meta-line"><span>Loch Lomond</span><span>&bull;</span><span>35mm f/2.8</span></div>
+            </div>
+          </article>
+
+          <article class="card gallery-card tilt-card reveal delay-1" tabindex="0"
+            data-photo-id="pack-tartan"
+            data-category="pack purebred boxer beagle"
+            data-title="Fireside Tartan Pack"
+            data-location="Highland Sanctuary"
+            data-lens="50mm f/2.2 • Soft Indoors"
+            data-caption="A brindle Scottish Bulldog, fawn Boxer mix, and tricolor Beagle mix relaxing together on a tartan blanket.">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-pack.jpg" alt="Scottish Bulldog, Boxer mix, and Beagle mix relaxing together on a tartan blanket" />
+              <span class="card-badge">The Trio</span>
+              <button class="gallery-fav-btn" type="button" aria-label="Save Fireside Tartan Pack to favorites" aria-pressed="false">&hearts;</button>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">Fireside Tartan Pack</h2>
+              <p class="card-text">Three distinct lines sharing one sunlit afternoon nap.</p>
+              <div class="gallery-meta-line"><span>Highland Lodge</span><span>&bull;</span><span>50mm f/2.2</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="gallery-empty-state" id="gallery-empty-state">
+          <h3>No Favorite Photos Saved Yet</h3>
+          <p style="margin-top: 0.4rem;">Tap the heart button on any photograph to build your personal Highland collection.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Image Lightbox">
+    <div class="lightbox-dialog">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close lightbox">&times;</button>
+      <button class="lightbox-nav lightbox-nav--prev" id="lightbox-prev" type="button" aria-label="Previous image">&lsaquo;</button>
+      <button class="lightbox-nav lightbox-nav--next" id="lightbox-next" type="button" aria-label="Next image">&rsaquo;</button>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption">
+        <div>
+          <h3 id="lightbox-title"></h3>
+          <p id="lightbox-desc"></p>
+          <div class="lightbox-exif">
+            <span class="lightbox-exif-tag" id="lightbox-location"></span>
+            <span class="lightbox-exif-tag" id="lightbox-lens"></span>
+          </div>
+        </div>
+        <div class="lightbox-actions">
+          <button class="lightbox-fav-btn" id="lightbox-fav-btn" type="button">&hearts; Save Favorite</button>
+          <span class="lightbox-counter" id="lightbox-counter">1 / 11</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/three-scene.js"></script>
+  <script defer src="js/animations.js"></script>
+  <script defer src="js/tilt.js"></script>
+  <script defer src="js/quiz.js"></script>
+  <script defer src="js/breeds.js"></script>
+  <script defer src="js/care.js"></script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/legal.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

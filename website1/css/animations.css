@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Keyframe Animations, Scroll Reveals & Subtle Tilt Effects
+   ========================================================================== */
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes badgeBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(0.8deg);
+  }
+}
+
+/* Scroll Reveal System (progressive enhancement when .js-animations is active) */
+html.js-animations .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.72s var(--ease-out-expo),
+              transform 0.72s var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+
+html.js-animations .reveal[data-reveal='left'] {
+  transform: translateX(-28px);
+}
+
+html.js-animations .reveal[data-reveal='right'] {
+  transform: translateX(28px);
+}
+
+html.js-animations .reveal[data-reveal='zoom'] {
+  transform: scale(0.94);
+}
+
+html.js-animations .reveal.is-visible {
+  opacity: 1;
+  transform: translate(0) scale(1);
+}
+
+/* Stagger Delays */
+.delay-1 { transition-delay: 75ms; }
+.delay-2 { transition-delay: 150ms; }
+.delay-3 { transition-delay: 225ms; }
+.delay-4 { transition-delay: 300ms; }
+
+/* Animated Utility Classes */
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-bob {
+  animation: badgeBob 4.5s ease-in-out infinite;
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--color-amber-light) 0%,
+    #fff3da 45%,
+    var(--color-amber) 70%,
+    var(--color-amber-light) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerSlide 6s linear infinite;
+}
+
+/* Subtle 3D Tilt Card Surface */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.28s ease-out, box-shadow 0.35s ease;
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 3;
+}
+
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.js-animations .reveal,
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

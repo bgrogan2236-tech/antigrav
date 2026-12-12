@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breeds &amp; Mixes — Highland Hound Society</title>
+  <meta name="description" content="Compare pure Scottish Bulldogs with Scottish Bulldog Boxer mixes and Scottish Bulldog Beagle mixes using interactive filters, SVG radar charts, and trait meters." />
+  <script>
+    (function(){try{var t=localStorage.getItem('hhs_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/header.css" />
+  <link rel="stylesheet" href="css/footer.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner">
+      <canvas class="banner-three-canvas" aria-hidden="true"></canvas>
+      <div class="container reveal">
+        <span class="eyebrow">Breed Profiles &amp; Trait Comparison</span>
+        <h1>Scottish Bulldogs &amp; Their Iconic Mixes</h1>
+        <p>
+          Filter by lineage or compare all three lines simultaneously in our interactive SVG radar chart to weigh
+          energy, trainability, apartment fit, grooming ease, and trail stamina.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="breeds-catalog">
+      <div class="container">
+        <div class="filter-bar reveal" role="group" aria-label="Filter dog breeds">
+          <button class="filter-pill is-active" type="button" data-filter="all">All Lines (4)</button>
+          <button class="filter-pill" type="button" data-filter="purebred">Pure Scottish Bulldog</button>
+          <button class="filter-pill" type="button" data-filter="boxer">Boxer Mix (Scotbox)</button>
+          <button class="filter-pill" type="button" data-filter="beagle">Beagle Mix (Scotbeagle)</button>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card breed-card tilt-card reveal" id="pure-scottish" data-category="purebred">
+            <div class="card-media">
+              <img src="assets/images/scottish-bulldog-fireside.jpg" alt="Adult brindle and white Scottish Bulldog resting beside a glowing fireplace" />
+              <span class="card-badge">Purebred Heritage</span>
+            </div>
+            <div class="card-body">
+              <div class="breed-meta">
+                <span class="meta-chip">45&ndash;65 lbs</span>
+                <span class="meta-chip">10&ndash;12 yrs</span>
+                <span class="meta-chip">Short Brindle / Fawn Coat</span>
+              </div>
+              <h2 class="card-title">Pure Scottish Bulldog</h2>
+              <p class="card-text">
+                Deep-chested and composed, the Scottish Bulldog thrives on companionship and gentle routines.
+                While protective of home and family, it greets invited guests with calm curiosity.
+              </p>
+              <div class="trait-list">
+                <div>
+                  <div class="trait-row-head"><span>Family Affection</span><span>96%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="96"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Daily Energy</span><span>55%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="55"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Trainability</span><span>78%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="78"></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card breed-card tilt-card reveal delay-1" id="boxer-mix" data-category="boxer">
+            <div class="card-media">
+              <img src="assets/images/scotbox-trail-run.jpg" alt="Athletic fawn and white Scottish Bulldog and Boxer mix bounding along a Highland trail" />
+              <span class="card-badge">Scottish Bulldog &times; Boxer</span>
+            </div>
+            <div class="card-body">
+              <div class="breed-meta">
+                <span class="meta-chip">50&ndash;70 lbs</span>
+                <span class="meta-chip">11&ndash;13 yrs</span>
+                <span class="meta-chip">Athletic &amp; Lean</span>
+              </div>
+              <h2 class="card-title">Scotbox (Boxer Mix)</h2>
+              <p class="card-text">
+                Combining the Boxer's exuberant bounce and longer stride with Scottish Bulldog grit, the Scotbox
+                excels at fetch, jogging in cool weather, and goofy, expressive play sessions.
+              </p>
+              <div class="trait-list">
+                <div>
+                  <div class="trait-row-head"><span>Family Affection</span><span>94%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="94"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Daily Energy</span><span>88%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="88"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Trainability</span><span>86%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="86"></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card breed-card tilt-card reveal delay-2" id="beagle-mix" data-category="beagle">
+            <div class="card-media">
+              <img src="assets/images/scotbeagle-meadow-scent.jpg" alt="Tricolor Scottish Bulldog and Beagle mix exploring Highland heather" />
+              <span class="card-badge">Scottish Bulldog &times; Beagle</span>
+            </div>
+            <div class="card-body">
+              <div class="breed-meta">
+                <span class="meta-chip">30&ndash;45 lbs</span>
+                <span class="meta-chip">12&ndash;15 yrs</span>
+                <span class="meta-chip">Tricolor / Floppy Ears</span>
+              </div>
+              <h2 class="card-title">Scotbeagle (Beagle Mix)</h2>
+              <p class="card-text">
+                Friendly, food-motivated, and eager to explore every trail scent. The Beagle cross brings a lighter
+                frame, longer muzzle, and joyful pack sociability with other dogs.
+              </p>
+              <div class="trait-list">
+                <div>
+                  <div class="trait-row-head"><span>Family Affection</span><span>95%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="95"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Daily Energy</span><span>74%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="74"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Trainability (Food-Led)</span><span>82%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="82"></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card breed-card tilt-card reveal delay-3" id="pack-temperament" data-category="purebred boxer beagle">
+            <div class="card-media">
+              <img src="assets/images/highland-pack-autumn.jpg" alt="Scottish Bulldog, Boxer mix, and Beagle mix sitting beside a mossy stone wall overlooking a loch" />
+              <span class="card-badge">Multi-Breed Harmony</span>
+            </div>
+            <div class="card-body">
+              <div class="breed-meta">
+                <span class="meta-chip">Pack Friendly</span>
+                <span class="meta-chip">Kid-Safe Temperament</span>
+                <span class="meta-chip">Adaptable</span>
+              </div>
+              <h2 class="card-title">Living with Multiple Crosses</h2>
+              <p class="card-text">
+                Raised with early socialization, Scottish Bulldogs and their Boxer or Beagle mixes form deeply
+                cooperative households—balancing energetic outdoor play with peaceful evening naps.
+              </p>
+              <div class="trait-list">
+                <div>
+                  <div class="trait-row-head"><span>Dog-to-Dog Sociability</span><span>89%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="89"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Kid-Friendly Patience</span><span>93%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="93"></div></div>
+                </div>
+                <div>
+                  <div class="trait-row-head"><span>Indoor Calmness</span><span>84%</span></div>
+                  <div class="trait-track"><div class="trait-fill" data-level="84"></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="breed-comparator">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Interactive Radar Comparator</span>
+          <h2 class="section-title">Compare Highland Lines Side by Side</h2>
+          <p class="section-lead">
+            Toggle any combination of lineages below to inspect their 6-axis radar footprint, trait meters, and quick household facts.
+          </p>
+        </div>
+
+        <div class="comparator-box reveal">
+          <div class="comparator-toggle-bar">
+            <div class="comparator-pills" id="comp-toggles" role="group" aria-label="Select breeds to compare">
+              <button class="comp-breed-toggle is-selected" type="button" data-breed="pure" aria-pressed="true">
+                <span class="comp-swatch" style="background: #2b5740;"></span>
+                Pure Scottish Bulldog
+              </button>
+              <button class="comp-breed-toggle is-selected" type="button" data-breed="boxer" aria-pressed="true">
+                <span class="comp-swatch" style="background: #d98a2b;"></span>
+                Scotbox (Boxer Mix)
+              </button>
+              <button class="comp-breed-toggle is-selected" type="button" data-breed="beagle" aria-pressed="true">
+                <span class="comp-swatch" style="background: #c23b3d;"></span>
+                Scotbeagle (Beagle Mix)
+              </button>
+            </div>
+            <span style="font-size: var(--text-xs); color: var(--color-muted); font-weight: 600;">
+              Select 1 to 3 lines to compare
+            </span>
+          </div>
+
+          <div class="comparator-dashboard">
+            <div class="radar-card">
+              <svg class="radar-svg" id="breed-radar-svg" viewBox="0 0 360 320" role="img" aria-label="Breed trait comparison radar chart"></svg>
+              <div class="radar-legend" id="radar-legend"></div>
+            </div>
+            <div class="comparator-grid" id="comparator-grid"></div>
+          </div>
+
+          <div class="compare-facts-table" id="compare-facts-table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/three-scene.js"></script>
+  <script defer src="js/animations.js"></script>
+  <script defer src="js/tilt.js"></script>
+  <script defer src="js/quiz.js"></script>
+  <script defer src="js/breeds.js"></script>
+  <script defer src="js/care.js"></script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/legal.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
