@@ -117,6 +117,24 @@
     coin() {
       tone(987.77, 987.77, 0.09, 'sine', 0.09, 0);
       tone(1318.51, 1318.51, 0.22, 'sine', 0.1, 0.08);
+    },
+    levelUp() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        tone(n, n, 0.22, 'triangle', 0.11, i * 0.09);
+      });
+    },
+    cameraShutter() {
+      noiseBurst(0.04, 3400, 0.12, 0);
+      noiseBurst(0.05, 1900, 0.1, 0.06);
+    },
+    catchTreat() {
+      noiseBurst(0.07, 1300, 0.09, 0);
+      tone(620, 880, 0.1, 'triangle', 0.11, 0.07);
+    },
+    hoopJump() {
+      tone(320, 740, 0.22, 'sine', 0.1, 0);
+      tone(783.99, 1046.5, 0.22, 'triangle', 0.11, 0.18);
     }
   };
 })();

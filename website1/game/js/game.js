@@ -12,12 +12,25 @@
     { key: 'crown', name: 'Royal Crown', emoji: '👑', price: 110 }
   ];
 
+  const DEFAULT_TRICK_STARS = {
+    sit: 0,
+    lieDown: 0,
+    paw: 0,
+    spin: 0,
+    rollOver: 0,
+    jump: 0
+  };
+
   const DEFAULT_STATE = {
     name: 'Barnaby',
     breed: 'bulldog',
+    coat: 'default',
     coins: 120,
+    xp: 0,
+    level: 1,
     accessory: 'collar',
     ownedAccessories: ['none', 'collar'],
+    trickStars: { ...DEFAULT_TRICK_STARS },
     stats: {
       happiness: 85,
       hunger: 80,
@@ -38,6 +51,10 @@
         stats: {
           ...DEFAULT_STATE.stats,
           ...(parsed.stats || {})
+        },
+        trickStars: {
+          ...DEFAULT_TRICK_STARS,
+          ...(parsed.trickStars || {})
         },
         ownedAccessories: Array.isArray(parsed.ownedAccessories)
           ? Array.from(new Set(['none', 'collar', ...parsed.ownedAccessories]))
@@ -60,11 +77,14 @@
   // DOM References
   const canvas = document.getElementById('renderCanvas');
   const fxLayer = document.getElementById('fx-layer');
+  const flashOverlay = document.getElementById('flash-overlay');
   const toastEl = document.getElementById('toast-banner');
   const hintEl = document.getElementById('mode-hint');
   const subTrayEl = document.getElementById('sub-tray');
 
   const hudNameEl = document.getElementById('hud-dog-name');
+  const hudLevelEl = document.getElementById('hud-dog-level');
+  const xpBarFillEl = document.getElementById('xp-bar-fill');
   const hudBreedEl = document.getElementById('hud-dog-breed');
   const hudCoinsEl = document.getElementById('hud-coins');
   const modalCoinsEl = document.getElementById('modal-coins');
@@ -72,6 +92,11 @@
   const btnLocation = document.getElementById('btn-location');
   const locIconEl = document.getElementById('location-icon');
   const locLabelEl = document.getElementById('location-label');
+  const btnTime = document.getElementById('btn-time');
+  const timeIconEl = document.getElementById('time-icon');
+  const timeLabelEl = document.getElementById('time-label');
+  const btnCloseup = document.getElementById('btn-closeup');
+  const btnSnap = document.getElementById('btn-snap');
   const btnKennel = document.getElementById('btn-kennel');
   const btnCameraReset = document.getElementById('btn-camera-reset');
   const btnMute = document.getElementById('btn-mute');
@@ -81,6 +106,7 @@
   const renameForm = document.getElementById('rename-form');
   const inputDogName = document.getElementById('input-dog-name');
   const breedGrid = document.getElementById('breed-grid');
+  const coatGrid = document.getElementById('coat-grid');
   const accessoryGrid = document.getElementById('accessory-grid');
 
   let toastTimer = null;
@@ -90,21 +116,35 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('is-visible');
-    }, 2400);
+    }, 2500);
   }
 
   function spawnFx(x, y, emoji) {
     const el = document.createElement('div');
     el.className = 'fx-particle';
     el.textContent = emoji;
-    el.style.left = `${x + (Math.random() * 24 - 12)}px`;
+    el.style.left = `${x + (Math.random() * 26 - 13)}px`;
     el.style.top = `${y + (Math.random() * 18 - 9)}px`;
     fxLayer.appendChild(el);
     setTimeout(() => el.remove(), 1050);
   }
 
+  function burstCenterFx(emoji, count = 8) {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        spawnFx(cx + (Math.random() - 0.5) * 160, cy + (Math.random() - 0.5) * 120, emoji);
+      }, i * 55);
+    }
+  }
+
   function clampStat(val) {
     return Math.max(0, Math.min(100, val));
+  }
+
+  function xpNeededForLevel(lvl) {
+    return 100 + (lvl - 1) * 50;
   }
 
   function addCoins(amount) {
@@ -114,10 +154,32 @@
     saveState();
   }
 
+  function gainXp(amount) {
+    state.xp += amount;
+    let leveledUp = false;
+    while (state.xp >= xpNeededForLevel(state.level)) {
+      state.xp -= xpNeededForLevel(state.level);
+      state.level += 1;
+      leveledUp = true;
+    }
+    if (leveledUp) {
+      addCoins(25);
+      window.DogAudio.levelUp();
+      burstCenterFx('🌟', 10);
+      showToast(`🎉 Bond Level ${state.level}! +25 bonus coins!`);
+    }
+    updateHud();
+    saveState();
+  }
+
   function updateHud() {
     const spec = window.DogModels.BREED_SPECS[state.breed] || window.DogModels.BREED_SPECS.bulldog;
     hudNameEl.textContent = state.name;
     hudBreedEl.textContent = spec.label;
+    hudLevelEl.textContent = `Lv. ${state.level}`;
+    const pct = Math.min(100, Math.round((state.xp / xpNeededForLevel(state.level)) * 100));
+    xpBarFillEl.style.width = `${pct}%`;
+
     hudCoinsEl.textContent = String(state.coins);
     modalCoinsEl.textContent = String(state.coins);
 
@@ -145,29 +207,35 @@
   camera.attachControl(canvas, true);
   camera.lowerBetaLimit = 0.28;
   camera.upperBetaLimit = Math.PI * 0.47;
-  camera.lowerRadiusLimit = 2.4;
+  camera.lowerRadiusLimit = 2.0;
   camera.upperRadiusLimit = 9.5;
   camera.wheelPrecision = 35;
   camera.panningSensibility = 0;
 
+  let closeUpMode = false;
+  let desiredRadius = null;
+
   function resetCamera() {
+    closeUpMode = false;
+    btnCloseup.classList.remove('is-active');
+    btnCloseup.setAttribute('aria-pressed', 'false');
     camera.alpha = Math.PI * 0.45;
     camera.beta = Math.PI * 0.37;
-    camera.radius = 4.6;
-    camera.target = new BABYLON.Vector3(0, 0.72, 0);
+    desiredRadius = 4.6;
   }
 
   const world = window.GameWorld.createWorld(scene);
-  let dog = window.DogModels.createDog(scene, state.breed, state.accessory, world.shadowGenerator);
+  let dog = window.DogModels.createDog(scene, state.breed, state.accessory, world.shadowGenerator, state.coat);
 
-  function rebuildDog(newBreed) {
+  function rebuildDog(newBreed, newCoat = state.coat) {
     const oldPos = dog.root.position.clone();
     const oldRotY = dog.root.rotation.y;
     clearBubbles();
     dropHeldToy();
     dog.dispose();
     state.breed = newBreed;
-    dog = window.DogModels.createDog(scene, state.breed, state.accessory, world.shadowGenerator);
+    state.coat = newCoat;
+    dog = window.DogModels.createDog(scene, state.breed, state.accessory, world.shadowGenerator, state.coat);
     dog.root.position.copyFrom(oldPos);
     dog.root.rotation.y = oldRotY;
     saveState();
@@ -176,11 +244,11 @@
 
   // ==================== DOG AI & ACTION STATE ====================
   let currentTool = 'pet';
-  let subMode = 'pet'; // 'pet' | 'brush' | 'shampoo' | 'rinse' | 'ball' | 'bone' | 'frisbee'
+  let subMode = 'pet';
   let dogAction = 'idle';
   let actionTimer = 0;
   let actionDuration = 0;
-  let navTarget = null; // BABYLON.Vector3
+  let navTarget = null;
   let navSpeed = 1.6;
   let navOnArrive = null;
   let wanderCooldown = 4.5;
@@ -215,9 +283,9 @@
     }
   }
 
-  // ==================== FETCH TOY SYSTEM ====================
+  // ==================== FETCH TOY & TREAT TOSS ====================
   let activeToy = null;
-  let toyType = 'ball';
+  let activeTreat = null;
 
   function dropHeldToy() {
     if (activeToy && activeToy.mesh) {
@@ -251,13 +319,8 @@
       return;
     }
     dropHeldToy();
-    toyType = type;
     const mesh = createToyMesh(type);
-    const startPos = new BABYLON.Vector3(
-      camera.position.x * 0.25,
-      1.15,
-      camera.position.z * 0.25
-    );
+    const startPos = new BABYLON.Vector3(camera.position.x * 0.25, 1.15, camera.position.z * 0.25);
     const dest = targetGroundPos
       ? targetGroundPos.clone()
       : new BABYLON.Vector3((Math.random() - 0.5) * 4.2, 0.14, (Math.random() - 0.5) * 3.8);
@@ -269,15 +332,29 @@
     vel.y = 3.6;
 
     mesh.position.copyFrom(startPos);
-    activeToy = {
-      mesh,
-      type,
-      phase: 'flying', // 'flying' | 'waiting' | 'carried'
-      vel
-    };
+    activeToy = { mesh, type, phase: 'flying', vel };
 
     window.DogAudio.squeak();
     showToast(`Thrown ${type === 'ball' ? 'Tennis Ball' : type === 'bone' ? 'Squeaky Bone' : 'Frisbee'}! Go fetch, ${state.name}!`);
+  }
+
+  function tossTreatBiscuit() {
+    if (activeTreat && activeTreat.mesh) activeTreat.mesh.dispose();
+    const treatMat = new BABYLON.StandardMaterial(`treatMat_${Date.now()}`, scene);
+    treatMat.diffuseColor = BABYLON.Color3.FromHexString('#d69a55');
+    const mesh = BABYLON.MeshBuilder.CreateBox('biscuitTreat', { width: 0.22, height: 0.08, depth: 0.14 }, scene);
+    mesh.material = treatMat;
+    world.shadowGenerator.addShadowCaster(mesh);
+
+    const startPos = dog.root.position.add(new BABYLON.Vector3(0, 1.5, 2.2));
+    const targetPos = dog.root.position.add(new BABYLON.Vector3(0, 1.15, 0.35));
+    const vel = targetPos.subtract(startPos).scale(1.55);
+    vel.y = 2.6;
+    mesh.position.copyFrom(startPos);
+
+    dog.root.lookAt(startPos);
+    activeTreat = { mesh, vel, timer: 0 };
+    showToast(`🦴 Tossed a biscuit treat to ${state.name}!`);
   }
 
   // ==================== COMMAND HELPERS ====================
@@ -315,11 +392,17 @@
       window.DogAudio.yip();
     }
 
+    const prevStars = state.trickStars[trickName] || 0;
+    state.trickStars[trickName] = Math.min(3, prevStars + 1);
+    const bonusCoins = 5 + state.trickStars[trickName] * 2;
+
     state.stats.happiness = clampStat(state.stats.happiness + 6);
     state.stats.energy = clampStat(state.stats.energy - 3);
-    addCoins(5);
+    addCoins(bonusCoins);
+    gainXp(12);
     window.DogAudio.coin();
-    updateHud();
+
+    if (currentTool === 'tricks') renderSubTray('tricks');
 
     const labels = {
       sit: 'Sit!',
@@ -329,14 +412,38 @@
       rollOver: 'Roll Over!',
       jump: 'Speak & Jump!'
     };
-    showToast(`🏆 Good dog! ${labels[trickName] || trickName} (+5 coins)`);
+    showToast(`🏆 ${labels[trickName] || trickName} (+${bonusCoins} coins, +12 XP)`);
+  }
+
+  function runHoopAgility() {
+    if (state.stats.energy < 10) {
+      showToast(`${state.name} needs rest before agility training!`);
+      return;
+    }
+    const approachPos = world.hoopPos.add(new BABYLON.Vector3(-1.3, 0, 1.3));
+    showToast(`⭕ Go ${state.name}! Sprint for the agility hoop!`);
+    moveTo(approachPos, 2.85, () => {
+      dog.root.lookAt(world.hoopPos);
+      moveTo(world.hoopPos.add(new BABYLON.Vector3(0.9, 0, -0.9)), 2.9, () => {
+        dogAction = 'jump';
+        actionTimer = 0;
+        actionDuration = 0.9;
+        window.DogAudio.hoopJump();
+        state.stats.happiness = clampStat(state.stats.happiness + 12);
+        state.stats.energy = clampStat(state.stats.energy - 6);
+        addCoins(12);
+        gainXp(18);
+        burstCenterFx('✨', 7);
+        showToast(`🏆 Clean Hoop Jump! (+12 coins, +18 XP)`);
+      });
+    });
   }
 
   function feedDog(foodType) {
     const meals = {
-      kibble: { label: 'Dry Kibble', hunger: 26, happy: 6, cost: 0 },
-      gourmet: { label: 'Highland Salmon Feast', hunger: 45, happy: 15, cost: 12 },
-      treat: { label: 'Oatmeal Biscuit', hunger: 12, happy: 14, cost: 4 }
+      kibble: { label: 'Dry Kibble', hunger: 26, happy: 6, xp: 6, cost: 0 },
+      gourmet: { label: 'Highland Salmon Feast', hunger: 45, happy: 15, xp: 14, cost: 12 },
+      treat: { label: 'Oatmeal Biscuit', hunger: 12, happy: 14, xp: 10, cost: 4 }
     };
     const meal = meals[foodType] || meals.kibble;
     if (meal.cost > state.coins) {
@@ -344,6 +451,11 @@
       return;
     }
     if (meal.cost > 0) addCoins(-meal.cost);
+
+    if (foodType === 'treat') {
+      tossTreatBiscuit();
+      return;
+    }
 
     if (world.getLocation() !== 'room') {
       world.setLocation('room');
@@ -364,8 +476,7 @@
         world.setFoodLevel(0.15);
         state.stats.hunger = clampStat(state.stats.hunger + meal.hunger);
         state.stats.happiness = clampStat(state.stats.happiness + meal.happy);
-        updateHud();
-        saveState();
+        gainXp(meal.xp);
         showToast(`${state.name} loved the ${meal.label}!`);
       }, 2100);
     });
@@ -390,8 +501,7 @@
         world.setWaterLevel(0.35);
         state.stats.thirst = clampStat(state.stats.thirst + 38);
         state.stats.happiness = clampStat(state.stats.happiness + 6);
-        updateHud();
-        saveState();
+        gainXp(6);
       }, 2000);
     });
   }
@@ -434,8 +544,9 @@
       if (strokeAccumulator >= 22) {
         strokeAccumulator = 0;
         addCoins(3);
+        gainXp(6);
         window.DogAudio.yip();
-        showToast(`❤️ ${state.name} loves the belly & head rubs! (+3 coins)`);
+        showToast(`❤️ ${state.name} loves the rubs! (+3 coins, +6 XP)`);
       }
       if (now - lastFxTime > 120) {
         lastFxTime = now;
@@ -476,12 +587,12 @@
             state.stats.cleanliness = 100;
             state.stats.happiness = clampStat(state.stats.happiness + 14);
             addCoins(10);
+            gainXp(15);
             dogAction = 'bathShake';
             actionTimer = 0;
             actionDuration = 1.25;
             window.DogAudio.chime();
-            updateHud();
-            showToast(`✨ Squeaky clean! ${state.name} shook off! (+10 coins)`);
+            showToast(`✨ Squeaky clean! (+10 coins, +15 XP)`);
           }
         } else {
           state.stats.cleanliness = clampStat(state.stats.cleanliness + 1.5);
@@ -502,6 +613,10 @@
           isInteractingWithDog = true;
           camera.detachControl(canvas);
           handleDogStroke(evt.clientX, evt.clientY);
+          return;
+        }
+        if (meta.isHoop && world.getLocation() === 'park') {
+          runHoopAgility();
           return;
         }
         if (meta.isGift && world.getLocation() === 'park') {
@@ -593,14 +708,14 @@
       subTrayEl.hidden = true;
       subMode = 'pet';
       setHint(world.getLocation() === 'park'
-        ? 'Drag on your dog to pet! Click grass to walk together.'
+        ? 'Drag on your dog to pet! Click the red hoop to jump, or click grass to walk.'
         : 'Drag directly on your dog to pet them! Drag elsewhere to orbit camera.');
     } else if (tool === 'feed') {
       subTrayEl.hidden = false;
-      setHint('Pick a meal or treat to fill the food bowl.');
+      setHint('Pick a meal or toss a Biscuit Treat to your pup!');
       [
         { id: 'kibble', label: '🥣 Dry Kibble (Free)' },
-        { id: 'treat', label: '🦴 Biscuit Treat (4🪙)' },
+        { id: 'treat', label: '🦴 Toss Biscuit (4🪙)' },
         { id: 'gourmet', label: '🐟 Salmon Feast (12🪙)' }
       ].forEach((item) => {
         const btn = document.createElement('button');
@@ -633,7 +748,7 @@
     } else if (tool === 'toys') {
       subTrayEl.hidden = false;
       if (!['ball', 'bone', 'frisbee'].includes(subMode)) subMode = 'ball';
-      setHint('Click Throw or click anywhere on the floor to play fetch!');
+      setHint('Click a toy or click anywhere on the floor to play fetch!');
       [
         { id: 'ball', label: '🎾 Tennis Ball' },
         { id: 'bone', label: '🦴 Squeaky Bone' },
@@ -652,7 +767,7 @@
       });
     } else if (tool === 'tricks') {
       subTrayEl.hidden = false;
-      setHint('Tap a trick command (or use Voice Mic) to train and earn coins!');
+      setHint('Practice tricks to earn Mastery Stars (⭐), coins, and Bond XP!');
       [
         { id: 'sit', label: '🐾 Sit' },
         { id: 'lieDown', label: '🛌 Lie Down' },
@@ -661,10 +776,12 @@
         { id: 'rollOver', label: '🔄 Roll Over' },
         { id: 'jump', label: '🔊 Speak & Jump' }
       ].forEach((item) => {
+        const stars = state.trickStars[item.id] || 0;
+        const starStr = stars > 0 ? ` ${'⭐'.repeat(stars)}` : '';
         const btn = document.createElement('button');
         btn.className = 'sub-btn';
         btn.type = 'button';
-        btn.textContent = item.label;
+        btn.textContent = `${item.label}${starStr}`;
         btn.onclick = () => performTrick(item.id);
         subTrayEl.appendChild(btn);
       });
@@ -711,7 +828,48 @@
     navTarget = null;
     dogAction = 'idle';
     syncLocationButton();
-    showToast(next === 'park' ? '🌳 Welcome to Highland Park! Look for golden gift boxes.' : '🏡 Back home in the cozy cottage!');
+    showToast(next === 'park' ? '🌳 Welcome to Highland Park! Try the Agility Hoop & Gift Boxes.' : '🏡 Back home by the cozy cottage fireplace!');
+  });
+
+  btnTime.addEventListener('click', () => {
+    const order = ['day', 'sunset', 'night'];
+    const current = world.getTimeOfDay();
+    const next = order[(order.indexOf(current) + 1) % order.length];
+    world.setTimeOfDay(next);
+    const meta = {
+      day: { icon: '☀️', label: 'Day' },
+      sunset: { icon: '🌅', label: 'Sunset' },
+      night: { icon: '🌙', label: 'Night' }
+    }[next];
+    timeIconEl.textContent = meta.icon;
+    timeLabelEl.textContent = meta.label;
+    showToast(`Switched lighting to ${meta.label}`);
+  });
+
+  btnCloseup.addEventListener('click', () => {
+    closeUpMode = !closeUpMode;
+    btnCloseup.classList.toggle('is-active', closeUpMode);
+    btnCloseup.setAttribute('aria-pressed', String(closeUpMode));
+    desiredRadius = closeUpMode ? 2.45 : 4.6;
+  });
+
+  btnSnap.addEventListener('click', () => {
+    window.DogAudio.cameraShutter();
+    flashOverlay.classList.add('is-flashing');
+    setTimeout(() => flashOverlay.classList.remove('is-flashing'), 70);
+
+    scene.render();
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `${state.name.toLowerCase().replace(/\s+/g, '-')}-highland-paws.png`;
+      link.href = dataUrl;
+      link.click();
+      gainXp(5);
+      showToast(`📸 Snapshot saved! (+5 XP)`);
+    } catch (_e) {
+      showToast('📸 Snap!');
+    }
   });
 
   btnCameraReset.addEventListener('click', () => {
@@ -727,6 +885,28 @@
   });
 
   // Kennel & Shop Modal
+  function renderCoatGrid() {
+    coatGrid.innerHTML = '';
+    Object.entries(window.DogModels.COAT_VARIANTS).forEach(([key, variant]) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `choice-card ${state.coat === key ? 'is-selected' : ''}`;
+      card.innerHTML = `
+        <span class="coat-swatch" style="background:${variant.swatch}"></span>
+        <div class="choice-title">${variant.label}</div>
+      `;
+      card.onclick = () => {
+        if (state.coat !== key) {
+          rebuildDog(state.breed, key);
+          renderCoatGrid();
+          window.DogAudio.yip();
+          showToast(`Coat changed to ${variant.label}!`);
+        }
+      };
+      coatGrid.appendChild(card);
+    });
+  }
+
   function renderAccessoryGrid() {
     accessoryGrid.innerHTML = '';
     ACCESSORIES.forEach((acc) => {
@@ -765,6 +945,7 @@
     breedGrid.querySelectorAll('.choice-card').forEach((card) => {
       card.classList.toggle('is-selected', card.dataset.breed === state.breed);
     });
+    renderCoatGrid();
     renderAccessoryGrid();
     kennelModal.hidden = false;
   }
@@ -789,7 +970,7 @@
     card.addEventListener('click', () => {
       const nextBreed = card.dataset.breed;
       if (nextBreed && nextBreed !== state.breed) {
-        rebuildDog(nextBreed);
+        rebuildDog(nextBreed, state.coat);
         breedGrid.querySelectorAll('.choice-card').forEach((c) => {
           c.classList.toggle('is-selected', c.dataset.breed === state.breed);
         });
@@ -807,6 +988,20 @@
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
+
+    world.updateWorld(dt);
+
+    // Smooth camera target follow & close-up zoom
+    const desiredTarget = new BABYLON.Vector3(
+      dog.root.position.x,
+      closeUpMode ? 0.94 : 0.72,
+      dog.root.position.z
+    );
+    camera.target = BABYLON.Vector3.Lerp(camera.target, desiredTarget, Math.min(1, dt * 4.5));
+    if (desiredRadius !== null) {
+      camera.radius += (desiredRadius - camera.radius) * Math.min(1, dt * 6);
+      if (Math.abs(desiredRadius - camera.radius) < 0.04) desiredRadius = null;
+    }
 
     // Gentle stat decay & sleep recovery
     if (dogAction === 'sleep') {
@@ -829,6 +1024,30 @@
       statSaveAcc = 0;
       updateHud();
       saveState();
+    }
+
+    // Active Biscuit Treat Toss
+    if (activeTreat) {
+      activeTreat.timer += dt;
+      activeTreat.vel.y -= 8.8 * dt;
+      activeTreat.mesh.position.addInPlace(activeTreat.vel.scale(dt));
+      activeTreat.mesh.rotation.y += dt * 7;
+      if (activeTreat.timer > 0.35 && dogAction !== 'jump') {
+        dogAction = 'jump';
+        actionTimer = 0;
+        actionDuration = 0.85;
+      }
+      const mouthWorld = dog.root.position.add(new BABYLON.Vector3(0, 1.05, 0));
+      if (BABYLON.Vector3.Distance(activeTreat.mesh.position, mouthWorld) < 0.72 || activeTreat.mesh.position.y <= 0.1) {
+        activeTreat.mesh.dispose();
+        activeTreat = null;
+        window.DogAudio.catchTreat();
+        state.stats.hunger = clampStat(state.stats.hunger + 12);
+        state.stats.happiness = clampStat(state.stats.happiness + 14);
+        gainXp(10);
+        burstCenterFx('❤️', 5);
+        showToast(`🦴 Nice catch, ${state.name}! (+10 XP)`);
+      }
     }
 
     // Active Toy Physics & Fetch AI
@@ -859,9 +1078,9 @@
                 state.stats.happiness = clampStat(state.stats.happiness + 12);
                 state.stats.energy = clampStat(state.stats.energy - 5);
                 addCoins(8);
+                gainXp(12);
                 window.DogAudio.coin();
-                updateHud();
-                showToast(`🎾 Great fetch, ${state.name}! (+8 coins)`);
+                showToast(`🎾 Great fetch, ${state.name}! (+8 coins, +12 XP)`);
               });
             });
           }
@@ -886,8 +1105,7 @@
         const dir = toTarget.normalize();
         const step = Math.min(dist, navSpeed * dt);
         dog.root.position.addInPlace(dir.scale(step));
-        const desiredYaw = Math.atan2(dir.x, dir.z);
-        dog.root.rotation.y = desiredYaw;
+        dog.root.rotation.y = Math.atan2(dir.x, dir.z);
       }
     } else if (dogAction !== 'idle' && dogAction !== 'sleep') {
       actionTimer += dt;
@@ -895,8 +1113,7 @@
         dogAction = 'idle';
         actionTimer = 0;
       }
-    } else if (dogAction === 'idle' && !activeToy) {
-      // Gentle autonomous idle wandering
+    } else if (dogAction === 'idle' && !activeToy && !activeTreat) {
       wanderCooldown -= dt;
       if (wanderCooldown <= 0) {
         wanderCooldown = 5 + Math.random() * 6;
@@ -910,7 +1127,7 @@
       }
     }
 
-    // Park Gift Box collection proximity check
+    // Park Gift Box collection
     if (world.getLocation() === 'park') {
       const gifts = world.getGiftBoxes();
       for (let i = 0; i < gifts.length; i++) {
@@ -919,10 +1136,10 @@
         if (BABYLON.Vector3.Distance(dog.root.position, g.position) < 0.85) {
           world.collectGift(g.id);
           addCoins(15);
+          gainXp(15);
           state.stats.happiness = clampStat(state.stats.happiness + 8);
           window.DogAudio.coin();
-          updateHud();
-          showToast(`🎁 Found a Highland Gift Box! (+15 coins)`);
+          showToast(`🎁 Found a Highland Gift Box! (+15 coins, +15 XP)`);
           setTimeout(() => {
             if (world.getLocation() === 'park') world.spawnGiftBox();
           }, 6000);
@@ -939,7 +1156,6 @@
     engine.resize();
   });
 
-  // Initial HUD sync
   updateHud();
   syncLocationButton();
   world.setFoodLevel(state.stats.hunger / 100);

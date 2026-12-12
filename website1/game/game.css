@@ -59,6 +59,21 @@ html, body {
   z-index: 5;
 }
 
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 0.25s ease;
+}
+
+.flash-overlay.is-flashing {
+  opacity: 0.85;
+  transition: none;
+}
+
 .fx-particle {
   position: fixed;
   font-size: 24px;
@@ -170,6 +185,12 @@ html, body {
   font-size: 17px;
 }
 
+.dog-badge-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .dog-badge-name {
   font-family: var(--font-display);
   font-size: 15px;
@@ -177,10 +198,41 @@ html, body {
   line-height: 1.1;
 }
 
+.level-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: #ffffff;
+}
+
 .dog-badge-breed {
   font-size: 11px;
   color: var(--ink-soft);
   font-weight: 600;
+}
+
+.xp-track {
+  margin-top: 3px;
+  width: 112px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(34, 29, 24, 0.12);
+  overflow: hidden;
+}
+
+.xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e5a93b, #4c9a68);
+  transition: width 0.35s ease;
+}
+
+.hud-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent-deep);
 }
 
 .coin-pill {
@@ -498,6 +550,20 @@ html, body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   gap: 10px;
+}
+
+.coat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+}
+
+.coat-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(34, 29, 24, 0.25);
 }
 
 .choice-card {
